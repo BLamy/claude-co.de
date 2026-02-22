@@ -1,6 +1,18 @@
 /**
- * This client-only module that contains everything related to auth and is used
- * to avoid importing `@webcontainer/api` in the server bundle.
+ * This client-only module previously re-exported auth from @webcontainer/api.
+ * almostnode does not provide an auth API, so we export stubs.
  */
 
-export { auth, type AuthAPI } from '@webcontainer/api';
+export interface AuthAPI {
+  login(): Promise<void>;
+  logout(): Promise<void>;
+}
+
+export const auth: AuthAPI = {
+  async login() {
+    console.warn('[auth] Auth API is not available with almostnode runtime');
+  },
+  async logout() {
+    console.warn('[auth] Auth API is not available with almostnode runtime');
+  },
+};

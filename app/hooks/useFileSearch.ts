@@ -30,9 +30,8 @@ export function useFileSearch() {
 
     try {
       const container = await webcontainer;
-      const containerWithInternal = container as any;
-      
-      if (!containerWithInternal.internal?.fileSearch) {
+
+      if (!container.internal?.fileSearch) {
         throw new Error('File search not available');
       }
 
@@ -49,7 +48,7 @@ export function useFileSearch() {
       
       for (const workDir of workingDirs) {
         try {
-          searchResults = await containerWithInternal.internal.fileSearch(searchPattern, workDir, {
+          searchResults = await container.internal.fileSearch(searchPattern, workDir, {
             excludes: [
               '**/node_modules/**',
               '**/.git/**',

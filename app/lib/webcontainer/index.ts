@@ -1,9 +1,12 @@
-import { WebContainer } from '@webcontainer/api';
+import { bootAlmostNode, type WebContainer, type WebContainerProcess, type PathWatcherEvent } from './compat';
 import { WORK_DIR_NAME } from '~/utils/constants';
 import { GrepService } from './grep-service';
 
 // @ts-ignore - virtual module
 import { files } from 'virtual:webcontainer-files';
+
+// Re-export types for consumers
+export type { WebContainer, WebContainerProcess, PathWatcherEvent };
 
 interface WebContainerContext {
   loaded: boolean;
@@ -27,7 +30,7 @@ if (!import.meta.env.SSR) {
     import.meta.hot?.data.webcontainer ??
     Promise.resolve()
       .then(() => {
-        return WebContainer.boot({ workdirName: WORK_DIR_NAME });
+        return bootAlmostNode(WORK_DIR_NAME);
       })
       .then(async (webcontainer) => {
         webcontainerContext.loaded = true;

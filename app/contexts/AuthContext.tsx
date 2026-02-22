@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
           setIsWebContainerReady(true);
         }
       } catch (err) {
-        console.error('WebContainer not ready:', err);
+        console.error('Container not ready:', err);
       }
     };
 
@@ -151,14 +151,13 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const instance = await webcontainer;
 
       if (!instance) {
-        throw new Error('WebContainer not ready');
+        throw new Error('Container not ready');
       }
 
       console.log('[Auth] Restoring Claude config to ~/.claude.json...');
 
-      // Write the config back to the file system
-      await instance.fs.writeFile('claude.json', JSON.stringify(claudeConfig, null, 2));
-      await instance.spawn('mv', ['claude.json', '/home/.claude.json']);
+      // Write the config directly to the absolute path
+      await instance.fs.writeFile('/home/.claude.json', JSON.stringify(claudeConfig, null, 2));
 
       console.log('[Auth] Claude config restored successfully');
     } catch (err) {
@@ -173,7 +172,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       const instance = await webcontainer;
 
       if (!instance) {
-        throw new Error('WebContainer not ready');
+        throw new Error('Container not ready');
       }
 
       console.log('[Auth] Reading Claude user email from ~/.claude.json...');

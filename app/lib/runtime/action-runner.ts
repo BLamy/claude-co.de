@@ -1,4 +1,4 @@
-import { WebContainer } from '@webcontainer/api';
+import type { WebContainer } from '~/lib/webcontainer';
 import { map, type MapStore } from 'nanostores';
 import type { BoltAction } from '~/types/actions';
 import { createScopedLogger } from '~/utils/logger';
@@ -127,8 +127,8 @@ export class ActionRunner {
 
     const webcontainer = await this.#webcontainer;
 
-    const process = await webcontainer.spawn('jsh', ['-c', action.content], {
-      env: { npm_config_yes: true },
+    const process = await webcontainer.spawn('sh', ['-c', action.content], {
+      env: { npm_config_yes: 'true' },
     });
 
     action.abortSignal.addEventListener('abort', () => {

@@ -1,4 +1,4 @@
-import type { WebContainer, WebContainerProcess } from '@webcontainer/api';
+import type { WebContainer, WebContainerProcess } from '~/lib/webcontainer';
 import { atom, map, type WritableAtom, type MapStore } from 'nanostores';
 import type { ITerminal } from '~/types/terminal';
 import { newShellProcess } from '~/utils/shell';

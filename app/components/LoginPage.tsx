@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { webcontainer } from '~/lib/webcontainer';
-import type { WebContainerProcess } from '@webcontainer/api';
+import type { WebContainerProcess } from '~/lib/webcontainer';
 import type { Terminal } from '@xterm/xterm';
 import type { FitAddon } from '@xterm/addon-fit';
 

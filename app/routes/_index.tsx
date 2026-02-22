@@ -36,18 +36,18 @@ export default function Index() {
       .then(async (container) => {
         const proxySettings = proxySettingsStore.get();
         console.log(
-          'Applying WebContainer CORS Auth Token:',
+          'Applying CORS Auth Token:',
           proxySettings.corsAuthToken ? 'configured' : 'not configured',
         );
         container.internal.setCORSAuthToken(proxySettings.corsAuthToken);
 
-        console.log('Applying WebContainer CORS Proxy:', proxySettings.corsProxy);
+        console.log('Applying CORS Proxy:', proxySettings.corsProxy);
         container.internal.setCORSProxy(proxySettings.corsProxy);
 
-        console.log('WebContainer and CORS proxy initialized successfully');
+        console.log('Container and CORS proxy initialized successfully');
       })
       .catch((error) => {
-        console.error('Failed to initialize WebContainer:', error);
+        console.error('Failed to initialize container:', error);
       });
   }, []);
 

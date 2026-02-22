@@ -1,4 +1,4 @@
-import type { WebContainer } from '@webcontainer/api';
+import type { WebContainer } from '~/lib/webcontainer';
 import { atom, type WritableAtom } from 'nanostores';
 import { WORK_DIR } from '~/utils/constants';
 

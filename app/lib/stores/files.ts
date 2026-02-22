@@ -1,4 +1,4 @@
-import type { PathWatcherEvent, WebContainer } from '@webcontainer/api';
+import type { PathWatcherEvent, WebContainer } from '~/lib/webcontainer';
 import { getEncoding } from 'istextorbinary';
 import { map, type MapStore } from 'nanostores';
 import { Buffer } from 'node:buffer';
@@ -122,10 +122,10 @@ export class FilesStore {
       const { corsAuthToken, corsProxy } = proxySettings;
 
       if (webcontainer) {
-        console.log('Applying WebContainer CORS Auth Token:', corsAuthToken ? 'configured' : 'not configured');
+        console.log('Applying CORS Auth Token:', corsAuthToken ? 'configured' : 'not configured');
         webcontainer.internal.setCORSAuthToken(corsAuthToken);
 
-        console.log('Applying WebContainer CORS Proxy:', corsProxy);
+        console.log('Applying CORS Proxy:', corsProxy);
         webcontainer.internal.setCORSProxy(corsProxy);
       }
     });

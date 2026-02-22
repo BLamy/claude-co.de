@@ -1,4 +1,4 @@
-import type { WebContainer } from '@webcontainer/api';
+import type { WebContainer } from './compat';
 import { WORK_DIR } from '~/utils/constants';
 
 interface GrepRequest {
@@ -24,7 +24,7 @@ interface GrepResult {
 
 export class GrepService {
   private container: WebContainer;
-  private watchInterval: NodeJS.Timeout | null = null;
+  private watchInterval: ReturnType<typeof setInterval> | null = null;
 
   constructor(container: WebContainer) {
     this.container = container;
@@ -158,9 +158,8 @@ export class GrepService {
     });
     
     // Check if internal API is available
-    const containerWithInternal = this.container as any;
-    if (!containerWithInternal.internal || !containerWithInternal.internal.textSearch) {
-      console.error('[GrepService] WebContainer textSearch API not available');
+    if (!this.container.internal || !this.container.internal.textSearch) {
+      console.error('[GrepService] textSearch API not available');
       return [];
     }
 
@@ -216,7 +215,7 @@ export class GrepService {
       };
       
       console.log('[GrepService] textSearch options:', searchOptions);
-      const searchResults = await containerWithInternal.internal.textSearch(request.pattern, searchOptions, console.log.bind(console));
+      const searchResults = await this.container.internal.textSearch(request.pattern, searchOptions, console.log.bind(console));
       
       console.log('[GrepService] textSearch returned results for', searchResults.size, 'files');
       

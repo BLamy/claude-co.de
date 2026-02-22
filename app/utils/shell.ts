@@ -1,12 +1,12 @@
-import type { WebContainer } from '@webcontainer/api';
+import type { WebContainer, WebContainerProcess } from '~/lib/webcontainer';
 import type { ITerminal } from '~/types/terminal';
-import { withResolvers } from './promises';
 
-export async function newShellProcess(webcontainer: WebContainer, terminal: ITerminal, initialCommand?: string) {
-  const args: string[] = [];
+export async function newShellProcess(webcontainer: WebContainer, terminal: ITerminal, initialCommand?: string): Promise<WebContainerProcess> {
+  // With almostnode, we spawn an interactive shell session.
+  // Use 'sh' as the shell command since almostnode provides a POSIX shell (just-bash).
+  const shellCommand = initialCommand || 'sh';
 
-  // we spawn a JSH process with a fallback cols and rows in case the process is not attached yet to a visible terminal
-  const process = await webcontainer.spawn('/bin/jsh', ['--osc', ...args], {
+  const process = await webcontainer.spawn('sh', initialCommand ? ['-c', initialCommand] : [], {
     terminal: {
       cols: terminal.cols ?? 80,
       rows: terminal.rows ?? 15,
@@ -16,41 +16,26 @@ export async function newShellProcess(webcontainer: WebContainer, terminal: ITer
   const input = process.input.getWriter();
   const output = process.output;
 
-  const jshReady = withResolvers<void>();
-
-  let isInteractive = false;
-
+  // Pipe process output to terminal
   output.pipeTo(
     new WritableStream({
       write(data) {
-        if (!isInteractive) {
-          const [, osc] = data.match(/\x1b\]654;([^\x07]+)\x07/) || [];
-
-          if (osc === 'interactive') {
-            // wait until we see the interactive OSC
-            isInteractive = true;
-
-            jshReady.resolve();
-          }
-        }
-
         terminal.write(data);
       },
     }),
-  );
-
-  terminal.onData((data) => {
-    if (isInteractive) {
-      input.write(data);
-    }
+  ).catch(() => {
+    // Stream closed, ignore
   });
 
-  await jshReady.promise;
+  // Pipe terminal input to process
+  terminal.onData((data) => {
+    input.write(data).catch(() => {
+      // Process may have exited
+    });
+  });
 
-  // If an initial command is provided, execute it
-  if (initialCommand && isInteractive) {
-    await input.write(initialCommand + '\n');
-  }
+  // Give the shell a moment to initialize, then signal ready
+  await new Promise((resolve) => setTimeout(resolve, 100));
 
   return process;
 }
